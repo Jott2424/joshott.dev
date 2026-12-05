@@ -1,0 +1,9 @@
+# Secrets: never commit
+ssh/
+api/
+*.pem
+*.key
+.env
+
+# macOS
+.DS_Store
