@@ -5,5 +5,8 @@ api/
 *.key
 .env
 
+# Private notes
+TODO.md
+
 # macOS
 .DS_Store
