@@ -1,1 +1,1 @@
-~	*	*	*	*	acme-client joshott.dev && rcctl reload httpd
+~	*	*	*	*	acme-client joshott.dev && rcctl reload httpd && rcctl restart smtpd
