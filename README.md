@@ -16,3 +16,13 @@ My personal site and blog, self-hosted on an OpenBSD server, following [Derek Si
 2. Write it, then add a line at the top of the list in `htdocs/blog/index.html`
 3. Run `./deploy.sh`
 4. Commit and push
+
+## Monitoring
+
+- `node_exporter` runs on the VPS, listening only on `127.0.0.1:9100`
+  (`rcctl set node_exporter flags --web.listen-address=127.0.0.1:9100`).
+- TrueNAS reaches it over an SSH tunnel as user `metrics`, whose key is restricted to
+  `restrict,port-forwarding,permitopen="127.0.0.1:9100"` (no shell, no other ports).
+- Server logs are copied to `/home/logpull/logs` by `server/logpull-sync` and pulled by a
+  TrueNAS Rsync Task as user `logpull` (key restricted to read-only `rrsync`).
+- `homelab/monitoring/`: TrueNAS app (tunnel + Prometheus) and its config.

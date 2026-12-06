@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 30s
+
+scrape_configs:
+  - job_name: vultr
+    static_configs:
+      - targets: ["vultr-tunnel:9100"]
+        labels:
+          instance: joshott.dev
