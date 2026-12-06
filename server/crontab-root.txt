@@ -1,2 +1,2 @@
 ~	*	*	*	*	acme-client joshott.dev && rcctl reload httpd && rcctl restart smtpd
-*/15	*	*	*	*	/usr/local/bin/rsync -a --delete --chown=logpull:logpull /var/www/logs/ /home/logpull/logs/web/ && /usr/local/bin/rsync -a --delete --chown=logpull:logpull /var/log/maillog* /home/logpull/logs/mail/
+*/15	*	*	*	*	/usr/local/bin/logpull-sync
