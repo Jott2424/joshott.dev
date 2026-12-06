@@ -25,4 +25,5 @@ My personal site and blog, self-hosted on an OpenBSD server, following [Derek Si
   `restrict,port-forwarding,permitopen="127.0.0.1:9100"` (no shell, no other ports).
 - Server logs are copied to `/home/logpull/logs` by `server/logpull-sync` and pulled by a
   TrueNAS Rsync Task as user `logpull` (key restricted to read-only `rrsync`).
-- `homelab/monitoring/`: TrueNAS app (tunnel + Prometheus) and its config.
+- The homelab side (tunnel + Prometheus, Grafana) lives in the
+  [selfhosted](https://github.com/Jott2424/selfhosted) repo: `prometheus/` and `grafana/`.
