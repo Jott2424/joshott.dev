@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Homelab | Josh Ott</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Josh Ott's homelab projects: what I run at home, how it's set up, and what I'd do differently.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header>
+<h1><a href="/">Josh Ott</a></h1>
+</header>
+
+<nav>
+<a href="/">home</a>
+<a href="/blog/">blog</a>
+<a href="/homelab/" aria-current="page">homelab</a>
+<a href="/now/">now</a>
+<a href="/contact/">contact</a>
+</nav>
+
+<h2>Homelab</h2>
+<p>
+Most of my projects run on an 18U rack in my house:
+</p>
+
+<ul>
+<li><strong>A custom-built TrueNAS box</strong> (Ryzen 5 5600G, 32 GB of RAM, 24 TB of storage). It's my NAS, and it also runs Plex, Immich, Home Assistant, Frigate and most of my Docker stacks. You can see the stacks in my <a href="https://github.com/Jott2424/selfhosted">selfhosted repo</a> on GitHub!</li>
+<li><strong>A Dell R720xd</strong> running Proxmox, where I run VMs for data projects: Spark, a data lake, and machine learning experiments.
+<ul>
+<li>Dual Xeon E5-2697 v2 CPUs (12 cores/24 threads each), 768 GB of DDR3 RAM (24 x 32 GB), two 480 GB SSDs for boot, and eight 1 TB drives for VM storage.</li>
+<li>It's a great box for bulk storage with its 24 drive bays, but the firmware is a bit older and it takes a little over 20 minutes to boot. And (in this economy?!) I don't currently have all the bays populated.</li>
+</ul>
+</li>
+<li><strong>A Dell R630</strong> for more VMs, like the Postgres server and the simulations I run against it.
+<ul>
+<li>Dual Xeon E5-2697A v4 CPUs (16 cores/32 threads each), 768 GB of DDR4 RAM (24 x 32 GB), two 480 GB SSDs for boot, and six 1 TB drives for VM storage.</li>
+<li>Being a generation newer with a quicker boot time, this is my preferred box for development work.</li>
+</ul>
+</li>
+<li><strong>A Dell Networking N2048P switch</strong>, my newest addition. It's a managed 1U switch with 48 Gigabit ports that all supply Power over Ethernet (PoE+), plus two 10 Gigabit SFP+ ports for uplinks.
+<ul>
+<li>It powers and manages the cameras mounted around my home, and lets me build out a more prosumer home network.</li>
+<li>I picked it up for $75 on a local marketplace.</li>
+</ul>
+</li>
+</ul>
+
+<p>
+I completely lucked out with the timing on these machines. Before the AI-driven price spike, I found local marketplace listings and picked up each server for about $200.
+</p>
+
+<figure>
+<img src="/img/homelab-rack.jpg" alt="My homelab rack: a custom-built TrueNAS server on top, with a Dell R630 and a Dell R720xd below it, on a wooden stand with wheels">
+<figcaption>The rack. The custom TrueNAS build is on top, with the R630 and R720xd below it.</figcaption>
+</figure>
+
+<figure>
+<img src="/img/homelab-server-inside.jpg" alt="The inside of a Dell PowerEdge server with the lid off, showing two Xeon processors, rows of memory, and a row of fans">
+<figcaption>Inside the R630.</figcaption>
+</figure>
+
+<p>
+I also write my own apps for things I wanted: an envelope-budgeting app and a catalog of my movie collection.
+The configuration for all of it is <a href="https://github.com/Jott2424/selfhosted">public on GitHub</a>.
+</p>
+<h2>Projects</h2>
+<p>
+Write-ups of what I run and how it's set up.
+</p>
+
+<!-- Add new projects at the TOP of this list:
+<li><span class="date">2026-12-05</span> <a href="/homelab/project-name.html">Project title</a></li>
+-->
+<ul class="posts">
+</ul>
+
+<p>
+First write-ups coming soon.
+</p>
+
+<footer>
+Self-hosted on OpenBSD.
+</footer>
+
+</body>
+</html>
