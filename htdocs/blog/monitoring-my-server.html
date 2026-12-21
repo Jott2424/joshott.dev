@@ -57,12 +57,14 @@ So much so that it took me a few years to accept the risks of even just using Ta
 <code>node_exporter</code> listens only on the server itself, and I didn't want to open another port to the world just so Prometheus could read it.
 Instead, my homelab opens an SSH tunnel to the VPS and reads the numbers through it every 30 seconds.
 It keeps them for a year.
+The setup is in my <a href="https://github.com/Jott2424/selfhosted/tree/main/prometheus">Prometheus config on GitHub</a>.
 </p>
 
 <h3>Logs: a restricted pull</h3>
 <p>
 A small script on the VPS copies the web and mail timestamped logs into one folder every 15 minutes.
 A cron job at home then pulls that folder with <code>rsync</code>.
+The log setup (Loki and Alloy) is <a href="https://github.com/Jott2424/selfhosted/tree/main/loki">on GitHub too</a>.
 </p>
 
 <h3>What went wrong</h3>
@@ -75,9 +77,9 @@ A cron job at home then pulls that folder with <code>rsync</code>.
 
 <h3>What I learned from the logs</h3>
 <p>
-In the last 24 hours, the site had 216 visitors and over 2,000 requests, but only 7 of those visitors were real browsers.
+In the last 24 hours, the site served over 2,000 requests and 216 page views, but only 7 visitors looked like real browsers.
 I counted a visitor as a real browser if it loaded my stylesheet, which browsers do and most scanners don't.
-The other 209 or so were just bots knocking on the door.
+Everything else was bots knocking on the door.
 </p>
 
 <h3>The dashboards</h3>
@@ -89,6 +91,16 @@ I built two simple dashboards:
 <li><strong>Server:</strong> CPU, memory, disk and network, nothing else.</li>
 <li><strong>Traffic:</strong> requests, page views, status codes, top pages, and mail activity.</li>
 </ul>
+
+<figure>
+<img src="/blog/img/monitoring-server-dashboard.png" alt="Grafana dashboard for the VPS: server up for 2 weeks, 0.7% CPU, 19% memory and 14% disk used, with charts of CPU, memory, network traffic and disk space over six hours">
+<figcaption>The server dashboard (<a href="https://github.com/Jott2424/selfhosted/blob/main/grafana/dashboards/vultr-server.json">JSON on GitHub</a>).</figcaption>
+</figure>
+
+<figure>
+<img src="/blog/img/monitoring-traffic-dashboard.png" alt="Grafana dashboard of site traffic over 24 hours: 216 page views, 7 visitors with a real browser, over 2,000 requests, with charts of traffic over time and replies by status code">
+<figcaption>The traffic dashboard (<a href="https://github.com/Jott2424/selfhosted/blob/main/grafana/dashboards/site-traffic.json">JSON on GitHub</a>).</figcaption>
+</figure>
 
 <p>
 The configs and dashboards are in my <a href="https://github.com/Jott2424/selfhosted">selfhosted repo</a> on GitHub, with keys and passwords left out.
