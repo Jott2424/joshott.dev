@@ -47,13 +47,16 @@ There are two kinds of data, and they take different routes:
 </ul>
 
 <p>
-Everything is pulled from the VPS to my homelab, and nothing at home is open to the internet. Another story for another time, but I am incredibly apprehensive about opening anything up on my home network to the outside world. So much so that it took me a few years to accept the risks of even just using Tailscale (which I highly recommend to everyone with a homelab!)
+Everything is pulled from the VPS to my homelab, and nothing at home is open to the internet.
+That's a story for another time, but I am incredibly apprehensive about opening anything up on my home network to the outside world.
+So much so that it took me a few years to accept the risks of even just using Tailscale (which I highly recommend to everyone with a homelab!).
 </p>
 
 <h3>Server health</h3>
 <p>
 <code>node_exporter</code> listens only on the server itself, and I didn't want to open another port to the world just so Prometheus could read it.
-Instead, my homelab opens an SSH tunnel to the VPS and reads the numbers through it every 30 seconds and keeps them for a year.
+Instead, my homelab opens an SSH tunnel to the VPS and reads the numbers through it every 30 seconds.
+It keeps them for a year.
 </p>
 
 <h3>Logs: a restricted pull</h3>
@@ -66,14 +69,14 @@ A cron job at home then pulls that folder with <code>rsync</code>.
 <ul>
 <li><strong>A tunnel that kept restarting.</strong> My Docker Compose command used a YAML string, which quietly kept line breaks and broke the <code>ssh</code> command. The container restarted over and over until I rewrote it as a proper script.</li>
 <li><strong>Prometheus couldn't read its own config.</strong> The file was only readable by <code>root</code>, so the container couldn't open it.</li>
-<li><strong>Grafana couldn't write its data.</strong> Wrong folder ownership again. A theme this week: most of my problems are permissions.</li>
+<li><strong>Grafana couldn't write its data.</strong> Wrong folder ownership again. A theme here: most of my problems were permissions.</li>
 <li><strong>I copied the wrong key.</strong> The tunnel key ended up in the logs folder. Easy to fix, but a good reason to name keys by what they're for.</li>
 </ul>
 
 <h3>What I learned from the logs</h3>
 <p>
-About half of my web traffic is bots probing for pages that don't exist (404s).
-Once I counted how many visitors loaded my stylesheet, which real browsers do and most scanners don't, the answer was about a dozen.
+In the last 24 hours, 216 bots visited the site, compared to just 7 real browsers.
+I counted a visitor as a real browser if it loaded my stylesheet, which browsers do and most scanners don't.
 The rest were just things knocking on the door.
 </p>
 
