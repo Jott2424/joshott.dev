@@ -10,3 +10,6 @@ TODO.md
 
 # macOS
 .DS_Store
+
+# Blog drafts (edit as Markdown, then ask Claude to sync to htdocs/blog/)
+draft/

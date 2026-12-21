@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Running my own email | Josh Ott</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="How I set up email at my own domain on my own server: receiving, sending without landing in spam, and reading it in Apple Mail.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header>
+<h1><a href="/">Josh Ott</a></h1>
+</header>
+
+<nav>
+<a href="/">home</a>
+<a href="/blog/" aria-current="page">blog</a>
+<a href="/now/">now</a>
+<a href="/contact/">contact</a>
+</nav>
+
+<article>
+<h2>Running my own email</h2>
+<p class="date">2026-12-20</p>
+
+<p>
+Surely, paying ~$60/year to host a site that does nothing but display HTML is a quality ROI, right? Wrong.
+Following along with <a href="https://sive.rs/ti">Sivers' Tech Independence project</a>, next up is hosting email.
+</p>
+<p>
+I was slightly ambitious and attempted to set this up the day I registered my new domain, but SMTP2GO wasn't as cooperative as I would have liked.
+Fortunately, the solution was just waiting a few days!
+</p>
+<p>
+Now I have an email address, josh@joshott.dev, that lives on my own server and is accessible through the Apple Mail app.
+</p>
+
+<h3>The pieces</h3>
+<ul>
+<li><strong>An MX record</strong> in DNS, which tells the world where to deliver mail for my domain</li>
+<li><strong>OpenSMTPD</strong>, the mail server that comes with OpenBSD, for receiving and sending</li>
+<li><strong>Dovecot</strong>, so I can read mail in a normal mail app</li>
+<li><strong>SMTP2GO</strong>, a relay service that actually delivers my outgoing mail</li>
+</ul>
+
+<h3>Receiving: why my first test emails went nowhere</h3>
+<p>
+Receiving mail is something any server can do, when properly configured.
+</p>
+<p>
+I sent a few emails from my Gmail account to the new address and checked the server.
+Nothing.
+By default, OpenBSD's mail server config only listens on the server itself, so it never accepts mail from the internet.
+The fix was a few lines of config:
+</p>
+
+<pre><code>pki joshott.dev cert "/etc/ssl/joshott.dev.fullchain.pem"
+pki joshott.dev key "/etc/ssl/private/joshott.dev.key"
+
+listen on lo0
+listen on egress tls pki joshott.dev
+
+# Mail from the internet: only for my own domain
+match from any for domain "joshott.dev" action "local_mail"</code></pre>
+
+<p>
+That listens on the public address with encryption, reusing the same Let's Encrypt certificate as the website.
+</p>
+<p>
+After that, a fresh test from Gmail arrived within seconds.
+</p>
+
+<h3>Sending: why you can't just send</h3>
+<p>
+I previously worked as an analyst in direct marketing (mail and email), responsible for identifying who we wanted to offer our credit card products to.
+The week before I shifted from a mail-focused role to an email-focused role, marketing decided to change service providers for our campaigns...
+</p>
+<p>
+No A/B testing, no phased rollout, just full steam ahead on the new platform.
+As you can guess, that did not go well.
+Our reputation absolutely TANKED, and we spent the next couple of months trying to recover, eventually scrapping the move altogether.
+</p>
+<p>
+All this is to say, your email provider of choice cares A LOT about what mail makes it into your inbox.
+So much so that they track the IP addresses you and everyone else receives mail from, and how you interact with that mail: whether you open it, forward it, delete it, click its links, and so on.
+All that data is pulled together and aggregated at the scale of millions, and they give those IP addresses a grade.
+Higher grade = better placement in your inbox, and vice versa (spam, junk, promotions, etc.).
+</p>
+<p>
+Unfortunately for us, that grade has to be earned starting at the bottom.
+Fortunately for us, there is a free service with an established reputation that we can piggyback off of to send email without going directly to someone's trash folder.
+</p>
+<p>
+My server hands outgoing mail to SMTP2GO over an encrypted, logged-in connection, and they send it from addresses that inboxes already trust.
+The mail still shows up as coming from josh@joshott.dev.
+</p>
+
+<h3>Getting SMTP2GO to accept me</h3>
+<p>
+On day 0, my first signup attempt failed with "resource unavailable."
+</p>
+<p>
+A few days later, voil&agrave;!
+</p>
+<p>
+Then came the DNS records that prove the domain is mine and that mail from it is legitimate:
+</p>
+<ul>
+<li><strong>Three CNAME records</strong> from SMTP2GO, which let them sign my mail (DKIM) and handle bounces</li>
+<li><strong>An SPF record</strong>, a TXT record saying SMTP2GO may send for my domain</li>
+<li><strong>A DMARC record</strong>, saying what to do with mail that fails those checks. I set it to just report for now.</li>
+</ul>
+
+<h3>My mistake: a password for a user that didn't exist</h3>
+<p>
+While configuring my SMTP2GO account, I began to create a user, stored all the credentials and started testing... no dice.
+</p>
+<p>
+It turns out SMTP2GO displays the credentials before the user is actually created.
+I clicked "Add user" and tested again, and... still no dice?
+</p>
+<p>
+By default, SMTP2GO shortens your new user's name to just the domain of your email.
+I had assumed it used the full email address.
+</p>
+<p>
+After cleaning up my server's config and removing the "josh@", I finally had success!
+</p>
+
+<h3>Checking that it worked</h3>
+<p>
+I sent a message to my Gmail account.
+It landed in the inbox, and Gmail's "Show original" view showed three passes:
+</p>
+
+<pre><code>SPF:   PASS
+DKIM:  PASS
+DMARC: PASS</code></pre>
+
+<h3>Reading mail in a real app</h3>
+<p>
+Until now I read test emails with the terminal program <code>mutt</code> on the server, which is fine for checking but not for daily life.
+</p>
+<p>
+For Apple Mail and my phone I needed an IMAP server, so I set up Dovecot.
+Along the way:
+</p>
+<ul>
+<li><strong>I switched the mailbox format.</strong> My mail was one big file, which is risky when two programs touch it. Maildir stores one file per message. I copied the existing messages across before switching.</li>
+<li><strong>The mail password is separate.</strong> I log in to the server with an SSH key and have no password for that. Mail apps need one, so I made a mail-only password, stored as a scrambled hash.</li>
+<li><strong>Two small config traps.</strong> Dovecot doesn't accept one-line <code>{ }</code> blocks, and it refuses to start if its default certificate file is missing, even when you override it.</li>
+</ul>
+<p>
+I also opened a second port for apps to send mail through my server.
+It requires a login, and I tested from outside that without one, the server refuses everything:
+</p>
+
+<pre><code>MAIL FROM -&gt; 530 5.5.1 Must issue an AUTH command first</code></pre>
+
+<p>
+In Apple Mail, I chose "Other Mail Account," picked IMAP, and filled in the server name and my username.
+It connected on the first try, and a test email sent from the app arrived in my existing Gmail.
+</p>
+</article>
+
+<p><a href="/blog/">&larr; All posts</a></p>
+
+<footer>
+Self-hosted on OpenBSD.
+</footer>
+
+</body>
+</html>

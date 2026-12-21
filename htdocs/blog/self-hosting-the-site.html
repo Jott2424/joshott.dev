@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setting up my own server and website | Josh Ott</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Notes on following Derek Sivers' Tech Independence guide to put this site on my own OpenBSD server, and where my setup differed.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header>
+<h1><a href="/">Josh Ott</a></h1>
+</header>
+
+<nav>
+<a href="/">home</a>
+<a href="/blog/" aria-current="page">blog</a>
+<a href="/now/">now</a>
+<a href="/contact/">contact</a>
+</nav>
+
+<article>
+<h2>Setting up my own server and website</h2>
+<p class="date">2026-12-19</p>
+
+<p>
+I'm a data architect, and I've spent my career using other people's platforms.
+After reading Derek Sivers' <a href="https://sive.rs/ti">Tech Independence</a> guide, I wanted to see how much I could run myself.
+</p>
+<p>
+I followed his guide almost step for step: a small Vultr server running OpenBSD, a domain pointed at Vultr's nameservers, and files uploaded with <code>rsync</code>.
+He's already explained all of that better than I could, so I'm not going to repeat it.
+This post is just the places where my setup differed from the guide, or where I got stuck.
+The code for the site is on <a href="https://github.com/Jott2424/joshott.dev">GitHub</a>.
+</p>
+
+<h3>"Permission denied" on the first upload</h3>
+<p>
+His upload is a single <code>rsync</code> command, and mine failed:
+</p>
+
+<pre><code>rsync: mkstemp "/var/www/htdocs/.index.html.JCyshc" failed: Permission denied (13)</code></pre>
+
+<p>
+The folder belonged to <code>root</code>, and I log in as a normal user.
+The guide doesn't mention ownership, so I made myself the owner:
+</p>
+
+<pre><code>doas chown -R josh /var/www/htdocs</code></pre>
+
+<h3>The web server wasn't running</h3>
+<p>
+The files copied across, but nothing loaded in my browser.
+The web server's config file was empty, so <code>httpd</code> had never started.
+I wrote a minimal one and started the service:
+</p>
+
+<pre><code>server "joshott.dev" {
+	listen on * port 80
+	root "/htdocs"
+}</code></pre>
+
+<pre><code>doas rcctl enable httpd
+doas rcctl start httpd</code></pre>
+
+<p>
+The root is <code>/htdocs</code> and not <code>/var/www/htdocs</code> because <code>httpd</code> runs locked inside <code>/var/www</code>.
+</p>
+
+<h3>.dev domains need HTTPS from the start</h3>
+<p>
+Even with the server running, my browser kept switching <code>http://</code> to <code>https://</code> and showing nothing.
+Every <code>.dev</code> domain is on a list built into browsers that forces HTTPS, so I needed a certificate before anything would load.
+</p>
+<p>
+The guide only covers certificates when it talks about renewing them, so I had to work out the first one myself.
+<code>acme-client</code> needs to reach the site over plain HTTP to verify the domain, so I added a <code>/.well-known/acme-challenge/</code> location to the port 80 block, ran <code>doas acme-client -v joshott.dev</code>, and then added a second <code>server</code> block for port 443 that uses the certificate.
+</p>
+<p>
+I also let <code>httpd</code> handle HTTPS directly instead of going through <code>relayd</code>, so my renewal job runs <code>rcctl reload httpd</code>.
+Mine runs hourly instead of weekly. <code>acme-client</code> does nothing until the certificate is close to expiring, so the extra runs are harmless.
+</p>
+
+<h3>What I added</h3>
+<ul>
+<li>A <code>deploy.sh</code> script, so publishing is one command</li>
+<li>The whole project in git, with keys and passwords left out through <code>.gitignore</code></li>
+<li>Copies of my server's config files in the repo, so I can rebuild if I need to</li>
+</ul>
+
+<p>
+Next: <a href="/blog/running-my-own-email.html">running my own email</a>.
+</p>
+</article>
+
+<p><a href="/blog/">&larr; All posts</a></p>
+
+<footer>
+Self-hosted on OpenBSD.
+</footer>
+
+</body>
+</html>
