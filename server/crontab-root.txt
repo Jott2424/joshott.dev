@@ -1,2 +1,2 @@
-~	*	*	*	*	acme-client joshott.dev && rcctl reload httpd && rcctl restart smtpd
+~	*	*	*	*	acme-client joshott.dev && rcctl reload httpd && rcctl restart smtpd && rcctl restart dovecot
 */15	*	*	*	*	/usr/local/bin/logpull-sync

@@ -1,0 +1,8 @@
+# Mail is stored in Maildir (shared with Dovecot)
+set mbox_type = Maildir
+set folder    = "~/Maildir"
+set spoolfile = "+/"
+set record    = "+.Sent"
+set postponed = "+.Drafts"
+set trash     = "+.Trash"
+set header_cache = "~/.cache/mutt"
